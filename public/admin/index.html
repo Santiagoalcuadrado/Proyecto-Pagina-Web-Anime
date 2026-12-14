@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Administración — Tienda Anime</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <style>
+    :root {
+      --adm-bg: var(--bg, #0d0f17);
+      --adm-surface: var(--surface, #151824);
+      --adm-surface-2: var(--surface-2, #1d2233);
+      --adm-border: var(--border, #2a3148);
+      --adm-text: var(--text, #eef2ff);
+      --adm-muted: var(--text-muted, #94a3b8);
+      --adm-accent: var(--accent, #e11d48);
+      --adm-gold: var(--accent-gold, #fbbf24);
+      --adm-cyan: var(--accent-cyan, #38bdf8);
+      --adm-green: #22c55e;
+      --adm-red: #ef4444;
+    }
+
+    body {
+      background: var(--adm-bg);
+      color: var(--adm-text);
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Pantalla de Login */
+    .login-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .login-card h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+    }
+    .login-card p {
+      margin: 0 0 20px;
+      color: var(--adm-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Cabecera Admin */
+    .admin-header {
+      background: var(--adm-surface);
+      border-bottom: 1px solid var(--adm-border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .admin-header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .admin-brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.03em;
+    }
+    .admin-brand-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--adm-muted);
+    }
+    .rate-pill {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--adm-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-weight: 700;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Navegación por pestañas */
+    .admin-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--adm-border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--adm-surface);
+      color: var(--adm-muted);
+      border: 1px solid var(--adm-border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--adm-text); border-color: #475569; }
+    .tab-btn.active {
+      background: var(--adm-accent);
+      color: #fff;
+      border-color: var(--adm-accent);
+    }
+    .tab-badge {
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* Barra de período y paneles */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel {
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .panel h2, .panel h3 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+    }
+
+    /* Grid KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--adm-muted);
+      font-weight: 700;
+    }
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin: 6px 0 4px;
+      color: var(--adm-gold);
+    }
+    .kpi-value.positive { color: var(--adm-green); }
+    .kpi-value.negative { color: var(--adm-red); }
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--adm-cyan);
+      font-weight: 600;
+    }
+
+    /* Layouts en columnas */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 0.8rem;
+      color: var(--adm-muted);
+      font-weight: 600;
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      background: var(--adm-surface-2);
+      color: var(--adm-text);
+      border: 1px solid var(--adm-border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .field textarea { resize: vertical; min-height: 68px; }
+
+    /* Botones */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-primary { background: var(--adm-accent); color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-ghost { background: var(--adm-surface-2); color: var(--adm-text); border-color: var(--adm-border); }
+    .btn-block { width: 100%; }
+
+    /* Tablas */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--adm-border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--adm-border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--adm-surface-2);
+      color: var(--adm-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-pending { background: rgba(251, 191, 36, 0.18); color: var(--adm-gold); }
+    .badge-confirmed, .badge-web { background: rgba(34, 197, 94, 0.18); color: var(--adm-green); }
+    .badge-cancelled, .badge-out { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge-informal { background: rgba(56, 189, 248, 0.18); color: var(--adm-cyan); }
+
+    /* Tarjetas de pedidos pendientes */
+    .order-card {
+      background: var(--adm-surface-2);
+      border: 1px solid var(--adm-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .order-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .order-items-list {
+      margin: 0 0 12px;
+      padding-left: 18px;
+      color: var(--adm-muted);
+      font-size: 0.88rem;
+    }
+    .order-confirm-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+      border-top: 1px solid var(--adm-border);
+      padding-top: 10px;
+    }
+
+    /* Líneas de venta informal */
+    .informal-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1.2fr 70px 95px 95px auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 820px) {
+      .informal-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .chart-box {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+
+    .muted { color: var(--adm-muted); font-size: 0.85rem; }
+    .text-right { text-align: right; }
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 100;
+    }
+    .toast {
+      background: var(--adm-surface-2);
+      color: var(--adm-text);
+      border: 1px solid var(--adm-green);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    .toast.error { border-color: var(--adm-red); color: #fecaca; }
+
+    /* Estilos para imprimir / guardar reporte en PDF */
+    @media print {
+      body { background: #fff; color: #111; }
+      .admin-header, .admin-tabs, .toolbar, .no-print, .toast-container { display: none !important; }
+      .panel, .kpi-card { background: #fff; border: 1px solid #ccc; color: #111; break-inside: avoid; }
+      .kpi-value, .kpi-sub { color: #111 !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== PANTALLA DE ACCESO ==================== -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <h1>Panel Administrativo</h1>
+      <p>Ingresa tu clave de acceso para gestionar inventario, pedidos y contabilidad.</p>
+
+      <form id="loginForm">
+        <div class="field" style="margin-bottom: 14px;">
+          <label for="adminPasswordInput">Clave de administrador</label>
+          <input
+            type="password"
+            id="adminPasswordInput"
+            placeholder="Introduce la clave maestra"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">
+          Entrar al panel
+        </button>
+      </form>
+
+      <p id="loginErrorMsg" class="hidden" style="color: #fca5a5; margin-top: 12px; font-size: 0.86rem;"></p>
+      <div style="margin-top: 16px; text-align: center;">
+        <a href="/" class="muted">Volver a la tienda pública</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== APLICACIÓN ADMIN ==================== -->
+  <div id="adminApp" class="hidden">
+    <header class="admin-header">
+      <div class="admin-header-inner">
+        <div class="admin-brand">
+          <h1 id="adminStoreTitle">Panel de Administración</h1>
+          <div class="admin-brand-meta">
+            <span>Tasa privada:</span>
+            <span class="rate-pill" id="headerRateBadge">Bs. 0,00 / $</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a href="/" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Ver tienda</a>
+          <button type="button" class="btn btn-ghost btn-sm" id="refreshBtn">Actualizar</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="printReportBtn">Imprimir / PDF</button>
+          <button type="button" class="btn btn-danger btn-sm" id="logoutBtn">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-wrap">
+      <!-- Pestañas -->
+      <nav class="admin-tabs" aria-label="Secciones del administrador">
+        <button type="button" class="tab-btn active" data-tab="dashboard">Resumen y Gráficos</button>
+        <button type="button" class="tab-btn" data-tab="orders">
+          Pedidos Web <span class="tab-badge" id="pendingTabBadge">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="inventory">Inventario</button>
+        <button type="button" class="tab-btn" data-tab="sales">Ventas e Informales</button>
+        <button type="button" class="tab-btn" data-tab="losses">Pérdidas y Gastos</button>
+        <button type="button" class="tab-btn" data-tab="settings">Configuración</button>
+      </nav>
+
+      <!-- Filtro de período global -->
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <label for="monthFilterInput" class="muted" style="font-weight: 700;">Período contable:</label>
+          <input
+            type="month"
+            id="monthFilterInput"
+            style="background: var(--adm-surface-2); color: var(--adm-text); border: 1px solid var(--adm-border); border-radius: 8px; padding: 6px 10px;"
+          />
+          <button type="button" class="btn btn-ghost btn-sm" id="clearMonthBtn">Todo el historial</button>
+        </div>
+
+        <div class="toolbar-group">
+          <a id="exportLedgerLink" href="/api/admin/export/ledger.csv" class="btn btn-ghost btn-sm">CSV Contabilidad</a>
+          <a id="exportInventoryLink" href="/api/admin/export/inventory.csv" class="btn btn-ghost btn-sm">CSV Inventario</a>
+          <a id="exportBackupLink" href="/api/admin/backup/export" class="btn btn-ghost btn-sm">Respaldo JSON</a>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: RESUMEN Y GRÁFICOS ==================== -->
+      <section class="tab-panel" data-panel="dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="panel">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <h2 style="margin: 0;">Evolución Mensual (USD)</h2>
+            <div class="toolbar-group no-print">
+              <label for="yearSelect" class="muted">Año:</label>
+              <select
+                id="yearSelect"
+                style="background: var(--adm-surface-2); color: var(--adm-text); border: 1px solid var(--adm-border); border-radius: 8px; padding: 6px 10px;"
+              ></select>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="monthlyChartCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PEDIDOS WEB PENDIENTES ==================== -->
+      <section class="tab-panel hidden" data-panel="orders">
+        <div class="panel">
+          <h2>Pedidos pendientes de confirmación (WhatsApp)</h2>
+          <p class="muted" style="margin-top: -8px; margin-bottom: 14px;">
+            El stock solo se descuenta cuando pulsas <strong>Confirmar venta</strong>. Si el cliente no pagó, pulsa <strong>Cancelar</strong>.
+          </p>
+          <div id="pendingOrdersContainer"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Historial reciente de pedidos web resueltos</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Cliente</th>
+                  <th>Productos</th>
+                  <th>Total USD / Bs</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="resolvedOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: INVENTARIO Y CATEGORÍAS ==================== -->
+      <section class="tab-panel hidden" data-panel="inventory">
+        <div class="grid-2">
+          <!-- Formulario Producto -->
+          <div class="panel">
+            <h2 id="productFormTitle">Nuevo producto</h2>
+            <form id="productForm">
+              <input type="hidden" id="prodId" />
+              <div class="form-grid">
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="prodName">Nombre del producto</label>
+                  <input type="text" id="prodName" maxlength="200" required placeholder="Ej. Figura Gojo 18cm" />
+                </div>
+
+                <div class="field">
+                  <label for="prodCategory">Categoría</label>
+                  <select id="prodCategory"></select>
+                </div>
+
+                <div class="field">
+                  <label for="prodStock">Stock actual</label>
+                  <input type="number" id="prodStock" min="0" step="1" value="0" required />
+                </div>
+
+                <div class="field">
+                  <label for="prodCost">Costo compra (USD)</label>
+                  <input type="number" id="prodCost" min="0" step="0.01" value="0.00" required />
+                </div>
+
+                <div class="field">
+                  <label for="prodPrice">Precio venta (USD)</label>
+                  <input type="number" id="prodPrice" min="0.01" step="0.01" required placeholder="0.00" />
+                </div>
+
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="prodDesc">Descripción (solo texto)</label>
+                  <textarea id="prodDesc" placeholder="Detalles, edición, talla, material..."></textarea>
+                </div>
+              </div>
+
+              <div id="prodPreviewBox" class="muted" style="margin: 10px 0 14px;">
+                Precio en Bs: Bs. 0,00 | Margen unitario: $0.00
+              </div>
+
+              <div class="toolbar-group">
+                <button type="submit" class="btn btn-primary" id="prodSubmitBtn">Guardar producto</button>
+                <button type="button" class="btn btn-ghost hidden" id="prodCancelEditBtn">Cancelar edición</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Gestión de Categorías -->
+          <div class="panel">
+            <h2>Categorías</h2>
+            <form id="categoryForm" class="toolbar-group" style="margin-bottom: 14px;">
+              <input
+                type="text"
+                id="newCategoryName"
+                maxlength="120"
+                placeholder="Nueva categoría (Ej. Posters)"
+                required
+                style="flex: 1; background: var(--adm-surface-2); color: var(--adm-text); border: 1px solid var(--adm-border); border-radius: 8px; padding: 9px 11px;"
+              />
+              <button type="submit" class="btn btn-primary">Agregar</button>
+            </form>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Categoría</th>
+                    <th class="text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="categoriesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de Productos -->
+        <div class="panel">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <h2 style="margin: 0;">Catálogo e Inventario</h2>
+            <input
+              type="search"
+              id="invSearchInput"
+              placeholder="Filtrar producto..."
+              style="background: var(--adm-surface-2); color: var(--adm-text); border: 1px solid var(--adm-border); border-radius: 8px; padding: 7px 11px; min-width: 220px;"
+            />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Categoría</th>
+                  <th>Costo USD</th>
+                  <th>Venta USD / Bs</th>
+                  <th>Margen</th>
+                  <th>Stock</th>
+                  <th class="text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: VENTAS E INFORMALES ==================== -->
+      <section class="tab-panel hidden" data-panel="sales">
+        <div class="panel">
+          <h2>Registrar venta informal (fuera de la web)</h2>
+          <p class="muted" style="margin-top: -8px; margin-bottom: 14px;">
+            Si seleccionas un producto del inventario, el stock se descontará automáticamente. También puedes dejar "Artículo libre" para ventas fuera de catálogo.
+          </p>
+
+          <form id="informalSaleForm">
+            <div class="form-grid" style="margin-bottom: 14px;">
+              <div class="field">
+                <label for="infCustomer">Cliente</label>
+                <input type="text" id="infCustomer" maxlength="150" placeholder="Nombre del cliente" />
+              </div>
+              <div class="field">
+                <label for="infSource">Canal / Origen</label>
+                <select id="infSource">
+                  <option value="Venta directa">Venta directa / Presencial</option>
+                  <option value="Instagram">Instagram</option>
+                  <option value="WhatsApp directo">WhatsApp directo</option>
+                  <option value="Feria / Evento">Feria / Evento Anime</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="infDate">Fecha</label>
+                <input type="date" id="infDate" required />
+              </div>
+              <div class="field">
+                <label for="infDiscount">Descuento (USD)</label>
+                <input type="number" id="infDiscount" min="0" step="0.01" value="0.00" />
+              </div>
+            </div>
+
+            <div style="margin-bottom: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong style="font-size: 0.9rem;">Artículos de la venta</strong>
+                <button type="button" class="btn btn-ghost btn-sm" id="addInformalRowBtn">+ Agregar línea</button>
+              </div>
+              <div id="informalItemsContainer"></div>
+            </div>
+
+            <div class="field" style="margin-bottom: 14px;">
+              <label for="infNote">Nota (opcional)</label>
+              <input type="text" id="infNote" placeholder="Método de pago, entrega, observación..." />
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+              <div id="informalTotalsPreview" style="font-weight: 700; color: var(--adm-gold);">
+                Total neto: $0.00 (Bs. 0,00)
+              </div>
+              <button type="submit" class="btn btn-success" id="infSubmitBtn">Registrar venta informal</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Libro de ventas del período</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Código</th>
+                  <th>Canal</th>
+                  <th>Cliente y detalle</th>
+                  <th>Ingreso Neto</th>
+                  <th>Costo (COGS)</th>
+                  <th>Ganancia Bruta</th>
+                </tr>
+              </thead>
+              <tbody id="salesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: PÉRDIDAS Y GASTOS ==================== -->
+      <section class="tab-panel hidden" data-panel="losses">
+        <div class="grid-2">
+          <!-- Pérdidas / Mermas -->
+          <div class="panel">
+            <h2>Registrar pérdida o merma</h2>
+            <form id="lossForm">
+              <div class="form-grid">
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="lossProduct">Producto del inventario (opcional)</label>
+                  <select id="lossProduct"></select>
+                </div>
+                <div class="field" style="grid-column: 1 / -1;" id="lossCustomNameWrap">
+                  <label for="lossCustomName">Descripción (si no está en inventario)</label>
+                  <input type="text" id="lossCustomName" maxlength="200" placeholder="Ej. Lote dañado en traslado" />
+                </div>
+                <div class="field">
+                  <label for="lossQty">Cantidad</label>
+                  <input type="number" id="lossQty" min="1" step="1" value="1" required />
+                </div>
+                <div class="field">
+                  <label for="lossUnitCost">Costo unit. (USD)</label>
+                  <input type="number" id="lossUnitCost" min="0" step="0.01" value="0.00" required />
+                </div>
+                <div class="field">
+                  <label for="lossReason">Motivo</label>
+                  <select id="lossReason">
+                    <option value="Dañado">Dañado</option>
+                    <option value="Extraviado">Extraviado</option>
+                    <option value="Defecto de fábrica">Defecto de fábrica</option>
+                    <option value="Robo / Merma">Robo / Merma</option>
+                    <option value="Regalo / Promo">Regalo / Promo</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="lossDate">Fecha</label>
+                  <input type="date" id="lossDate" required />
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="lossNote">Nota</label>
+                  <input type="text" id="lossNote" placeholder="Detalle adicional..." />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-danger" style="margin-top: 12px;">Registrar pérdida</button>
+            </form>
+
+            <h3 style="margin-top: 22px;">Historial de pérdidas</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Producto</th>
+                    <th>Motivo</th>
+                    <th>Total USD / Bs</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="lossesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Gastos Operativos -->
+          <div class="panel">
+            <h2>Registrar gasto operativo</h2>
+            <form id="expenseForm">
+              <div class="form-grid">
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="expConcept">Concepto del gasto</label>
+                  <input type="text" id="expConcept" maxlength="200" required placeholder="Ej. Bolsas de empaque y stickers" />
+                </div>
+                <div class="field">
+                  <label for="expCategory">Categoría</label>
+                  <select id="expCategory">
+                    <option value="Envíos y Delivery">Envíos y Delivery</option>
+                    <option value="Empaques">Empaques</option>
+                    <option value="Publicidad">Publicidad</option>
+                    <option value="Servicios / Hosting">Servicios / Hosting</option>
+                    <option value="Comisiones">Comisiones</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="expAmount">Monto (USD)</label>
+                  <input type="number" id="expAmount" min="0.01" step="0.01" required placeholder="0.00" />
+                </div>
+                <div class="field">
+                  <label for="expDate">Fecha</label>
+                  <input type="date" id="expDate" required />
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="expNote">Nota</label>
+                  <input type="text" id="expNote" placeholder="Factura, proveedor..." />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top: 12px;">Registrar gasto</button>
+            </form>
+
+            <h3 style="margin-top: 22px;">Historial de gastos</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Concepto</th>
+                    <th>Categoría</th>
+                    <th>Monto USD / Bs</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="expensesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: CONFIGURACIÓN ==================== -->
+      <section class="tab-panel hidden" data-panel="settings">
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Tienda y tasa de cambio privada</h2>
+            <p class="muted" style="margin-top: -8px; margin-bottom: 14px;">
+              Al actualizar la tasa, todos los precios en Bolívares de la tienda pública se recalculan en tiempo real sin mostrar la tasa a los clientes.
+            </p>
+            <form id="settingsForm">
+              <div class="form-grid">
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="cfgStoreName">Nombre de la tienda</label>
+                  <input type="text" id="cfgStoreName" maxlength="120" required />
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="cfgStoreTagline">Subtítulo / Eslogan</label>
+                  <input type="text" id="cfgStoreTagline" maxlength="240" />
+                </div>
+                <div class="field">
+                  <label for="cfgWhatsapp">WhatsApp (solo números con código país)</label>
+                  <input type="text" id="cfgWhatsapp" placeholder="584140000000" required />
+                </div>
+                <div class="field">
+                  <label for="cfgExchangeRate">Tasa de cambio (Bs por 1 USD)</label>
+                  <input type="number" id="cfgExchangeRate" min="0.01" step="0.01" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top: 14px;">Guardar configuración</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h2>Seguridad — Cambiar clave maestra</h2>
+            <p class="muted" style="margin-top: -8px; margin-bottom: 14px;">
+              Mínimo 10 caracteres. Al cambiar la clave, cualquier otra sesión abierta en otros dispositivos se cerrará automáticamente.
+            </p>
+            <form id="passwordForm">
+              <div class="field" style="margin-bottom: 10px;">
+                <label for="pwdCurrent">Clave actual</label>
+                <input type="password" id="pwdCurrent" required autocomplete="current-password" />
+              </div>
+              <div class="field" style="margin-bottom: 10px;">
+                <label for="pwdNew">Nueva clave (mín. 10 caracteres)</label>
+                <input type="password" id="pwdNew" minlength="10" required autocomplete="new-password" />
+              </div>
+              <div class="field" style="margin-bottom: 14px;">
+                <label for="pwdConfirm">Confirmar nueva clave</label>
+                <input type="password" id="pwdConfirm" minlength="10" required autocomplete="new-password" />
+              </div>
+              <button type="submit" class="btn btn-danger">Actualizar clave</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/js/store.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
